@@ -148,9 +148,12 @@ jobs:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
           MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
         run: |
+          # A newline at the end of the pasted secret would end the headers early, so that
+          # Modrinth gets no Content-Type and answers "Content type error".
+          token=$(printf '%s' "$MODRINTH_TOKEN" | tr -d '\r\n')
           jq --rawfile body docs/modrinth.md '. + {body: $body}' .github/modrinth/project.json |
             curl --fail-with-body -sS --retry 3 --retry-delay 15 -X PATCH \
-              -H "Authorization: $MODRINTH_TOKEN" \
+              -H "Authorization: $token" \
               -H "User-Agent: $GITHUB_REPOSITORY" \
               -H 'Content-Type: application/json' \
               --data-binary @- "https://api.modrinth.com/v2/project/$MODRINTH_PROJECT_ID"
