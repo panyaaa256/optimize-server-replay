@@ -1,0 +1,10 @@
+{
+	"title": "Optimize Server Replay",
+	"description": "Reduces the load of Server Replay recordings by filtering the packets that get recorded.",
+	"categories": ["optimization", "utility"],
+	"additional_categories": [],
+	"license_id": "MIT",
+	"source_url": "https://github.com/panyaaa256/optimize-server-replay",
+	"issues_url": "https://github.com/panyaaa256/optimize-server-replay/issues",
+	"wiki_url": null
+}
