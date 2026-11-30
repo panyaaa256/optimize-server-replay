@@ -2,7 +2,7 @@
 	"required": false,
 	"package": "com.panyaaa256.optimizeserverreplay.mixin",
 	"plugin": "com.panyaaa256.optimizeserverreplay.mixin.OptimizeServerReplayMixinPlugin",
-	"compatibilityLevel": "JAVA_21",
+	"compatibilityLevel": "JAVA_${java}",
 	"mixins": [
 		"ChunkMapMixin",
 		"FlashbackChunkedWriterMixin",

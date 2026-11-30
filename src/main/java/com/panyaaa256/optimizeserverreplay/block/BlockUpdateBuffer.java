@@ -63,7 +63,7 @@ public final class BlockUpdateBuffer {
 		}
 		if (packet instanceof ClientboundLevelChunkWithLightPacket chunk) {
 			// The chunk data is newer than anything collected for this chunk.
-			this.discardChunk(chunk.getX(), chunk.getZ());
+			this.discardChunk(chunk.x(), chunk.z());
 		}
 		return false;
 	}

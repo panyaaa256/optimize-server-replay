@@ -18,11 +18,18 @@ The mod only applies to **chunk recordings in the Flashback format**. It does no
 
 ## Requirements
 
-- Minecraft 1.21.11
-- [Fabric Loader](https://fabricmc.net/use/) 0.19.5 or newer
-- Java 21 or newer
-- [Server Replay](https://modrinth.com/mod/server-replay) 3.3.1 or newer, for Minecraft 1.21.11
+- Minecraft 1.21.11, 26.1 to 26.1.2, 26.2 or 26.3, with the jar of the mod for that version
+- [Fabric Loader](https://fabricmc.net/use/) 0.20.1 or newer
+- Java 21 or newer (Java 25 or newer for 26.1 and later)
+- [Server Replay](https://modrinth.com/mod/server-replay) for the same Minecraft version, at least the version below
 - [Fabric API](https://modrinth.com/mod/fabric-api) and [Fabric Language Kotlin](https://modrinth.com/mod/fabric-language-kotlin), which Server Replay needs
+
+| Minecraft | Server Replay |
+|---|---|
+| 1.21.11 | 3.3.1 |
+| 26.1 to 26.1.2 | 3.4.3 |
+| 26.2 | 3.5.2 |
+| 26.3 | 3.6.0 |
 
 Optimize Server Replay is meant to be installed on the server, together with Server Replay. Clients do not need it.
 
@@ -135,11 +142,11 @@ The Flashback format records the current state (a snapshot) when a recording sta
 
 With `optimize_entity_tracking` at `true`:
 
-- For a snapshot and the start of a recording, the entities are sorted into their chunks once, before the chunks are sent. The packets that are recorded, and their order, stay the same.
+- For a snapshot and the start of a recording, the entities are sorted into their chunks once, before the chunks are sent. The packets that are recorded, and their order, stay the same. On Minecraft 26.2 and later, Server Replay already goes through the entities only once for a snapshot, so this is not needed there.
 - For a chunk that is sent on its own, only the entities near the chunk are looked at. The same entities are recorded, but the ones in a chunk may come in another order, which makes no difference in the replay.
 - Every time a player moves to another 16×16×16 section, the server updates every entity it tracks, and Server Replay goes through every chunk recording for each of them. That answer only changes when the entity moves to another chunk or a chunk recording starts or stops, so it is kept until then.
 
-In a test that recorded 31×31 chunks with 20,000 entities, the server stopped for:
+In a test on Minecraft 1.21.11 that recorded 31×31 chunks with 20,000 entities, the server stopped for:
 
 - the snapshot every 5 minutes: about 0.07 seconds instead of about 1.35 seconds
 - the start of the recording: about 0.15 seconds instead of about 2.7 seconds
@@ -173,7 +180,7 @@ Even with `chunk_recording_strategy` at `chunk_contains_non_spectator_player` in
 
 ## Recovering recordings after a crash
 
-When the server goes down during a recording, Server Replay recovers it on the next start, but only in the ReplayMod format. With this mod, recordings in the Flashback format (both chunk and player recordings) are recovered too.
+When the server goes down during a recording, Server Replay recovers it on the next start, but before Minecraft 26.2 only in the ReplayMod format, and from 26.2 it zips the folder of a Flashback recording as it is. With this mod, recordings in the Flashback format (both chunk and player recordings) are recovered as below instead.
 
 - The recording folder is packed into `<recording name>.zip`, as a normal save would, and the folder is deleted. If a zip with that name already exists, the recording is saved under another name, such as `<recording name> (recovered 1).zip`.
 - For a recording made with `zip_while_recording`, the files that were written to the end of the unfinished zip and the files left in the folder are put together into one zip.
@@ -201,7 +208,11 @@ You need JDK 25 to run the build.
 
 On Windows, use `gradlew.bat build` instead of `./gradlew build`.
 
-The mod is built to `build/libs/optimize-server-replay-<version>.jar`.
+The mod is built for every supported Minecraft version, to `versions/<minecraft version>/build/libs/optimize-server-replay-<version>+<minecraft version>.jar`. `./gradlew buildAndCollect` also copies the jars to `build/libs/<version>/`.
+
+The versions share one source tree through [Stonecutter](https://stonecutter.kikugie.dev/). The source in the repository is written for 26.3; the names that differ in older versions are replaced in `stonecutter.gradle.kts`, and code that only some versions have is kept in `//?` comments. To edit the code of another version, switch to it with `./gradlew "Set active project to <version>"`, and switch back with `./gradlew "Reset active project"` before committing.
+
+To try the mod, put Server Replay, Fabric API and Fabric Language Kotlin for that Minecraft version in `run/mods/`, then run `./gradlew :<minecraft version>:runServer`.
 
 ## Default config
 

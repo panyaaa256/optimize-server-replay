@@ -24,14 +24,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ReplayChunkRecordersMixin {
 	// The overloads of create all call this one.
 	@Inject(
-		method = "create(Lnet/casual/arcade/replay/recorder/chunk/ChunkArea;Ljava/nio/file/Path;Lnet/casual/arcade/replay/io/ReplayFormat;Lnet/casual/arcade/replay/recorder/settings/RecorderSettings;Ljava/lang/String;)Lnet/casual/arcade/replay/recorder/chunk/ReplayChunkRecorder;",
+		method = "create(Lnet/casual/arcade/replay/recorder/chunk/ChunkArea;Ljava/nio/file/Path;Lnet/casual/arcade/replay/io/ReplayFormat;Lnet/casual/arcade/replay/recorder/settings/RecorderSettings;Lnet/minecraft/world/phys/Vec3;Ljava/lang/String;)Lnet/casual/arcade/replay/recorder/chunk/ReplayChunkRecorder;",
 		at = @At("RETURN")
 	)
 	private static void osr$onRecorderCreated(CallbackInfoReturnable<ReplayChunkRecorder> cir) {
 		RecordableCache.Generation.next();
 	}
 
-	@Inject(method = "remove$arcade_replay", at = @At("TAIL"))
+	@Inject(method = "remove$net_casualchampionships_arcade_replay", at = @At("TAIL"))
 	private void osr$onRecorderRemoved(ReplayChunkRecorder recorder, CallbackInfo ci) {
 		RecordableCache.Generation.next();
 	}
@@ -55,7 +55,7 @@ public abstract class ReplayChunkRecordersMixin {
 			return;
 		}
 		int current = RecordableCache.Generation.current();
-		if (cache.osr$isUpToDate(level, chunk.toLong(), current)) {
+		if (cache.osr$isUpToDate(level, chunk.pack(), current)) {
 			ci.cancel();
 			return;
 		}
@@ -77,7 +77,7 @@ public abstract class ReplayChunkRecordersMixin {
 		@Share("generation") LocalIntRef generation
 	) {
 		if (caches.get()) {
-			((RecordableCache) recordable).osr$markUpToDate(level, chunk.toLong(), generation.get());
+			((RecordableCache) recordable).osr$markUpToDate(level, chunk.pack(), generation.get());
 		}
 	}
 }

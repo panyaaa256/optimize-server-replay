@@ -29,7 +29,7 @@ public final class NetworkingSessions {
 		MethodHandle getAddon = null;
 		MethodHandle endSession = null;
 		try {
-			extensions = Class.forName("net.fabricmc.fabric.impl.networking.NetworkHandlerExtensions");
+			extensions = findExtensions();
 			Class<?> addon = Class.forName("net.fabricmc.fabric.impl.networking.AbstractNetworkAddon");
 			MethodHandles.Lookup lookup = MethodHandles.publicLookup();
 			getAddon = lookup.findVirtual(extensions, "getAddon", MethodType.methodType(addon));
@@ -44,6 +44,15 @@ public final class NetworkingSessions {
 	}
 
 	private NetworkingSessions() {
+	}
+
+	// Renamed from NetworkHandlerExtensions in the Fabric API for 26.1.
+	private static Class<?> findExtensions() throws ClassNotFoundException {
+		try {
+			return Class.forName("net.fabricmc.fabric.impl.networking.PacketListenerExtensions");
+		} catch (ClassNotFoundException e) {
+			return Class.forName("net.fabricmc.fabric.impl.networking.NetworkHandlerExtensions");
+		}
 	}
 
 	/**

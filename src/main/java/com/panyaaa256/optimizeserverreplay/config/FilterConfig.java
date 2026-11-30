@@ -10,6 +10,8 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
+//? if >=26.2
+import net.minecraft.world.entity.EntityTypes;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -42,11 +44,11 @@ public record FilterConfig(
 	public static final FilterConfig DEFAULT = new FilterConfig(
 		false,
 		Set.of(
-			EntityType.PLAYER,
-			EntityType.MINECART,
-			EntityType.HOPPER_MINECART,
-			EntityType.ITEM_FRAME,
-			EntityType.GLOW_ITEM_FRAME
+			EntityTypes.PLAYER,
+			EntityTypes.MINECART,
+			EntityTypes.HOPPER_MINECART,
+			EntityTypes.ITEM_FRAME,
+			EntityTypes.GLOW_ITEM_FRAME
 		),
 		false,
 		0,

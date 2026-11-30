@@ -9,6 +9,8 @@ import com.panyaaa256.optimizeserverreplay.tracking.ChunkEntities;
 import net.casual.arcade.replay.recorder.ChunkSender;
 import net.casual.arcade.replay.recorder.chunk.ReplayChunkRecordable;
 import net.casual.arcade.replay.recorder.chunk.ReplayChunkRecorder;
+//? if >=26.1
+import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityLinkPacket;
 import net.minecraft.network.protocol.game.ClientboundSetPassengersPacket;
@@ -35,7 +37,12 @@ public abstract class ReplayChunkRecorderMixin {
 
 	@Inject(method = "sendChunks", at = @At("HEAD"))
 	private void osr$onSendChunks(CallbackInfo ci) {
-		this.osr$entities = this.osr$isOptimized() ? TrackedEntities.of(this.osr$level()) : null;
+		//? if >=26.2 {
+		// Arcade sends no entities with these chunks, and all of them once after.
+		this.osr$entities = null;
+		//?} else {
+		/*this.osr$entities = this.osr$isOptimized() ? TrackedEntities.of(this.osr$level()) : null;
+		*///?}
 	}
 
 	@Inject(method = "sendChunks", at = @At("RETURN"))
@@ -52,13 +59,19 @@ public abstract class ReplayChunkRecorderMixin {
 	 */
 	@Inject(method = "sendChunk", at = @At("HEAD"), cancellable = true)
 	private void osr$onSendChunk(LevelChunk chunk, ChunkSender.SeenEntities seen, CallbackInfo ci) {
+		//? if >=26.2 {
+		// ChunkSender.sendEntities sends nothing then.
+		if (seen == ChunkSender.SeenEntities.Companion.all()) {
+			return;
+		}
+		//?}
 		ServerLevel level = this.osr$level();
 		Iterable<Object> entities;
 		if (this.osr$entities != null) {
 			if (!this.osr$entities.isCurrent(level)) {
 				this.osr$entities = TrackedEntities.of(level);
 			}
-			entities = this.osr$entities.in(chunk.getPos().toLong());
+			entities = this.osr$entities.in(chunk.getPos().pack());
 		} else if (this.osr$tracksEntitiesByChunk()) {
 			entities = ChunkEntities.trackedIn(level, chunk.getPos());
 		} else {
@@ -66,7 +79,12 @@ public abstract class ReplayChunkRecorderMixin {
 		}
 
 		ChunkSender sender = (ChunkSender) this;
-		sender.sendChunkPacket(new ClientboundLevelChunkWithLightPacket(chunk, chunk.getLevel().getLightEngine(), null, null));
+		ClientboundLevelChunkWithLightPacket packet = new ClientboundLevelChunkWithLightPacket(chunk, chunk.getLevel().getLightEngine(), null, null);
+		//? if >=26.1 {
+		PacketContext.runWithContext(sender.getPacketContextProvider(), () -> sender.sendChunkPacket(packet));
+		//?} else {
+		/*sender.sendChunkPacket(packet);
+		*///?}
 
 		List<Mob> leashed = new ArrayList<>();
 		List<Entity> ridden = new ArrayList<>();

@@ -35,9 +35,9 @@
 
 ## リリースの流れ
 
-1. バージョンを上げる: `gradle.properties` の `version` を変える。
+1. バージョンを上げる: `stonecutter.properties.toml` の `mod.version` を変える。
 2. 変更点を確定する: `CHANGELOG.md` を見直し、`CHANGELOG.ja.md` の「未リリース」をバージョン見出しに変える。
-3. ビルドと確認: `./gradlew build` を実行し、サーバーでの動作を確かめる。
+3. ビルドと確認: `./gradlew build` で全 Minecraft バージョンをビルドし、サーバーでの動作を確かめる。
 4. 1〜3 を PR にして master にマージする。
 5. タグ: master のリリース用コミットに `v<バージョン>` のタグを付けて push する。
 
@@ -49,6 +49,13 @@
 
 タグを push すると `.github/workflows/release.yml` が動き、次を行う。
 
-- `gradle.properties` の `version` がタグと一致するか確かめる（一致しなければ止まる）。
-- タグのコミットをビルドする。
-- `v<バージョン>` の GitHub Release を作り、mod の jar を添付する（`-sources` の jar は付けない）。タイトルはタグと同じ `v<バージョン>`、本文は `CHANGELOG.md` をそのまま使う。
+- `stonecutter.properties.toml` の `mod.version` がタグと一致するか確かめる（一致しなければ止まる）。
+- タグのコミットを全 Minecraft バージョン分ビルドする。
+- `v<バージョン>` の GitHub Release を作り、Minecraft バージョンごとの jar（`optimize-server-replay-<バージョン>+<Minecraft バージョン>.jar`）を添付する（`-sources` の jar は付けない）。タイトルはタグと同じ `v<バージョン>`、本文は `CHANGELOG.md` をそのまま使う。
+- リポジトリ変数 `MODRINTH_PROJECT_ID` があれば、jar を Modrinth にアップロードし、プロジェクトページを `.github/modrinth/project.json` と `docs/modrinth.md` の内容で更新する。シークレット `DISCORD_WEBHOOK_URL` があれば Discord にも投稿する。
+
+| リポジトリの設定 | 値 |
+|---|---|
+| 変数 `MODRINTH_PROJECT_ID` | Modrinth のプロジェクト ID。未設定なら GitHub Release だけを作る |
+| シークレット `MODRINTH_TOKEN` | Create versions, Read versions, Write versions, Read projects, Write projects の権限を持つトークン |
+| シークレット `DISCORD_WEBHOOK_URL` | 任意 |

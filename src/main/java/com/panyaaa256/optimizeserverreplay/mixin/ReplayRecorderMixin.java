@@ -10,6 +10,7 @@ import com.panyaaa256.optimizeserverreplay.RecordingFilterHolder;
 import com.panyaaa256.optimizeserverreplay.config.FilterConfig;
 import com.panyaaa256.optimizeserverreplay.leak.RecorderCleanup;
 import com.panyaaa256.optimizeserverreplay.save.FlashbackWriterHolder;
+import kotlin.Unit;
 import net.casual.arcade.replay.io.ReplayFormat;
 import net.casual.arcade.replay.io.writer.ReplayWriter;
 import net.casual.arcade.replay.recorder.ReplayRecorder;
@@ -34,9 +35,6 @@ public abstract class ReplayRecorderMixin implements RecordingFilterHolder {
 	@Unique
 	@Nullable
 	private RecordingFilter osr$filter;
-
-	@Shadow
-	private boolean ignore;
 
 	@Shadow
 	private boolean started;
@@ -182,12 +180,9 @@ public abstract class ReplayRecorderMixin implements RecordingFilterHolder {
 
 	@Override
 	public void osr$withoutRecording(Runnable action) {
-		boolean previous = this.ignore;
-		this.ignore = true;
-		try {
+		((ReplayRecorder) (Object) this).ignore(() -> {
 			action.run();
-		} finally {
-			this.ignore = previous;
-		}
+			return Unit.INSTANCE;
+		});
 	}
 }

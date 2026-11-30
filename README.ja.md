@@ -18,11 +18,18 @@
 
 ## 前提
 
-- Minecraft 1.21.11
-- [Fabric Loader](https://fabricmc.net/use/) 0.19.5 以降
-- Java 21 以降
-- Minecraft 1.21.11 用の [Server Replay](https://modrinth.com/mod/server-replay) 3.3.1 以降
+- Minecraft 1.21.11、26.1〜26.1.2、26.2、26.3 のいずれか（そのバージョン用の jar を使ってください）
+- [Fabric Loader](https://fabricmc.net/use/) 0.20.1 以降
+- Java 21 以降（26.1 以降は Java 25 以降）
+- 同じ Minecraft バージョン用の [Server Replay](https://modrinth.com/mod/server-replay)。下の表のバージョン以降
 - Server Replay が必要とする [Fabric API](https://modrinth.com/mod/fabric-api) と [Fabric Language Kotlin](https://modrinth.com/mod/fabric-language-kotlin)
+
+| Minecraft | Server Replay |
+|---|---|
+| 1.21.11 | 3.3.1 |
+| 26.1〜26.1.2 | 3.4.3 |
+| 26.2 | 3.5.2 |
+| 26.3 | 3.6.0 |
 
 Optimize Server Replay は、Server Replay と共にサーバーに導入して使う mod です。クライアント側に入れる必要はありません。
 
@@ -135,11 +142,11 @@ Flashback 形式は、録画の開始時と 5 分ごとに、その時点の状�
 
 `optimize_entity_tracking` が `true` のとき：
 
-- スナップショットと録画の開始時は、最初に、エンティティを一度だけチャンクごとに分けておきます。記録されるパケットとその順番は同じです。
+- スナップショットと録画の開始時は、最初に、エンティティを一度だけチャンクごとに分けておきます。記録されるパケットとその順番は同じです。Minecraft 26.2 以降の Server Replay は、スナップショットでエンティティを一度しか調べないので、この処理は行いません。
 - チャンクを 1 つだけ送るときは、そのチャンクの近くのエンティティだけを調べます。記録されるエンティティは同じですが、チャンク内での順番が変わることがあります。再生には影響しません。
 - プレイヤーが 16×16×16 の区画をまたぐたびに、サーバーは追跡している全エンティティを更新し、Server Replay はそのそれぞれについて全チャンク録画を調べます。その答えはエンティティが別のチャンクに移るか、チャンク録画が始まるか止まるまで変わらないので、それまで覚えておきます。
 
-手元で 31×31 チャンクを録画し、エンティティを 20,000 体置いたときは、サーバーが止まる時間が次のようになりました。
+手元の Minecraft 1.21.11 で 31×31 チャンクを録画し、エンティティを 20,000 体置いたときは、サーバーが止まる時間が次のようになりました。
 
 - 5 分ごとのスナップショット：約 1.35 秒 → 約 0.07 秒
 - 録画の開始時：約 2.7 秒 → 約 0.15 秒
@@ -173,7 +180,7 @@ Server Replay の `chunk_recording_strategy` を `chunk_contains_non_spectator_p
 
 ## クラッシュ後の録画の復旧
 
-Server Replay は、録画中にサーバーが落ちた録画を次の起動時に復旧しますが、対象は ReplayMod 形式だけです。この mod を入れると、Flashback 形式の録画（チャンク録画・プレイヤー録画とも）も復旧されます。
+Server Replay は、録画中にサーバーが落ちた録画を次の起動時に復旧します。ただし Minecraft 26.2 より前は ReplayMod 形式だけが対象で、26.2 以降も Flashback 形式の録画はフォルダをそのまま zip にするだけです。この mod を入れると、Flashback 形式の録画（チャンク録画・プレイヤー録画とも）は、代わりに次のように復旧されます。
 
 - 録画フォルダを、通常の保存と同じ `<録画名>.zip` にまとめ、元のフォルダを削除します。同じ名前の zip がすでにあるときは、`<録画名> (recovered 1).zip` のように別の名前で保存します。
 - `zip_while_recording` で録画していた場合は、書き途中の zip のうち最後まで書けているファイルと、フォルダに残っているファイルを合わせて、1 つの zip にします。
@@ -201,7 +208,11 @@ Optimize Server Replay is disabled: the installed Server Replay / Arcade version
 
 Windows では `./gradlew build` の代わりに `gradlew.bat build` を使ってください。
 
-mod は `build/libs/optimize-server-replay-<バージョン>.jar` にビルドされます。
+mod は対応する Minecraft バージョンごとに、`versions/<Minecraft バージョン>/build/libs/optimize-server-replay-<バージョン>+<Minecraft バージョン>.jar` へビルドされます。`./gradlew buildAndCollect` を使うと、jar を `build/libs/<バージョン>/` にもまとめてコピーします。
+
+どのバージョンも、[Stonecutter](https://stonecutter.kikugie.dev/) で 1 つのソースを共有しています。リポジトリのソースは 26.3 向けに書いてあります。古いバージョンで名前が違うものは `stonecutter.gradle.kts` で置き換え、一部のバージョンにしかないコードは `//?` のコメントに入れています。別のバージョンのコードを編集するときは、`./gradlew "Set active project to <バージョン>"` でそのバージョンに切り替えてください。コミットする前には `./gradlew "Reset active project"` で元に戻してください。
+
+動作を試すときは、その Minecraft バージョン用の Server Replay、Fabric API、Fabric Language Kotlin を `run/mods/` に置いてから、`./gradlew :<Minecraft バージョン>:runServer` を実行します。
 
 ## 初期設定
 
