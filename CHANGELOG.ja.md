@@ -2,9 +2,9 @@
 
 Optimize Server Replay の変更点の日本語版です。リリースノート（GitHub Releases）は英語だけで、その内容は [CHANGELOG.md](CHANGELOG.md) にあります。
 
-## 未リリース
+## 2.0.0 (2026-11-30)
 
-スナップショットのたびに増え続け、停止した録画をすべてメモリに残していた Server Replay と Arcade のメモリリークを直し、録画中のリプレイチャンクをメモリにためないようにし、エンティティの追跡を軽くしました。`optimize_snapshot` は `optimize_entity_tracking` に含めたので、`config.json` から消して構いません。今の `config.json` には新しいキーがないため、キーを足すまでは、キーごとに警告をログに出して初期値（有効）を使います。
+Minecraft 26.1〜26.3 用の jar を追加し、スナップショットのたびに増え続け、停止した録画をすべてメモリに残していた Server Replay と Arcade のメモリリークを直し、録画中のリプレイチャンクをメモリにためないようにし、エンティティの追跡を軽くしました。`optimize_snapshot` は `optimize_entity_tracking` に含めたので、`config.json` から消して構いません。今の `config.json` には新しいキーがないため、キーを足すまでは、キーごとに警告をログに出して初期値（有効）を使います。
 
 ### 追加
 - `stream_replay_chunks` を追加（初期値 `true`）。録画中のリプレイチャンクを、最大 5 分メモリにためて終わりにもう一度コピーする代わりに、4 MiB ごとにそのファイルへ書き出します。ファイルの中身は変わりません
