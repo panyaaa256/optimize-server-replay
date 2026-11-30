@@ -30,7 +30,7 @@ public final class TrackedEntities {
 		this.tick = level.getServer().getTickCount();
 		for (Object tracked : ((ChunkMapAccessor) level.getChunkSource().chunkMap).osr$entityMap().values()) {
 			Entity entity = ((TrackedEntityAccessor) tracked).osr$entity();
-			this.byChunk.computeIfAbsent(entity.chunkPosition().toLong(), chunk -> new ArrayList<>()).add(tracked);
+			this.byChunk.computeIfAbsent(entity.chunkPosition().pack(), chunk -> new ArrayList<>()).add(tracked);
 		}
 	}
 

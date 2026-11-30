@@ -16,10 +16,6 @@ val requiredJava: JavaVersion = when {
 
 repositories {
 	exclusiveContent {
-		forRepository { maven("https://api.modrinth.com/maven") { name = "Modrinth" } }
-		filter { includeGroup("maven.modrinth") }
-	}
-	exclusiveContent {
 		forRepository { maven("https://maven.supersanta.me/snapshots") { name = "Arcade" } }
 		filter { includeGroup("net.casualchampionships") }
 	}
@@ -47,11 +43,9 @@ dependencies {
 	modCompileOnly("net.casualchampionships:arcade-replay:${sc.properties["deps.arcade"]}") {
 		isTransitive = false
 	}
-
-	// Only to try the mod in runServer.
-	modLocalRuntime("maven.modrinth:server-replay:${sc.properties["deps.server_replay"]}")
-	modLocalRuntime("net.fabricmc.fabric-api:fabric-api:${sc.properties["deps.fabric_api"]}")
-	modLocalRuntime("net.fabricmc:fabric-language-kotlin:${sc.properties["deps.fabric_kotlin"]}")
+	compileOnly("org.jetbrains.kotlin:kotlin-stdlib:${sc.properties["deps.kotlin"]}")
+	// Server Replay depends on it, so it is there at runtime.
+	modCompileOnly("net.fabricmc.fabric-api:fabric-api:${sc.properties["deps.fabric_api"]}")
 
 	testImplementation(platform("org.junit:junit-bom:${sc.properties["deps.junit"]}"))
 	testImplementation("org.junit.jupiter:junit-jupiter")

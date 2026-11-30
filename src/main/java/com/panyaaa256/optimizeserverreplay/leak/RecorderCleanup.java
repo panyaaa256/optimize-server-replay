@@ -79,7 +79,7 @@ public final class RecorderCleanup {
 		Map<UUID, PlayerAdvancements> advancements = ((PlayerListAccessor) recorder.getServer().getPlayerList()).osr$advancements();
 		PlayerAdvancements kept = advancements.get(uuid);
 		if (kept != null && kept == dummy.getAdvancements() && ((PlayerAdvancementsAccessor) kept).osr$player() == dummy) {
-			kept.stopListening();
+			kept.clearTriggers();
 			advancements.remove(uuid);
 		}
 	}

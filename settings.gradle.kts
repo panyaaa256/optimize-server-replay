@@ -16,9 +16,9 @@ plugins {
 stonecutter {
 	create(rootProject) {
 		// Each version needs a table in stonecutter.properties.toml.
-		versions("1.21.11")
+		versions("1.21.11", "26.1.2", "26.2", "26.3")
 		// Keep `stonecutter active` in stonecutter.gradle.kts the same.
-		vcsVersion = "1.21.11"
+		vcsVersion = "26.3"
 	}
 }
 
