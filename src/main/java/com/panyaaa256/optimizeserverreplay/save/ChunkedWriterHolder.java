@@ -28,4 +28,10 @@ public interface ChunkedWriterHolder {
 	 * memory and closes its files, and leaves the recording folder as it is.
 	 */
 	void osr$releaseAfterFailedSave();
+
+	/**
+	 * Sets the name that is written to metadata.json, which Flashback shows as the name of
+	 * the replay. Arcade always writes "Unnamed".
+	 */
+	void osr$setReplayName(String name);
 }

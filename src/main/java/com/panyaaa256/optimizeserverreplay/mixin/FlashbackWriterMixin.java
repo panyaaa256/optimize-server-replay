@@ -91,6 +91,11 @@ public abstract class FlashbackWriterMixin implements FlashbackWriterHolder {
 		this.osr$writer().osr$releaseAfterFailedSave();
 	}
 
+	@Override
+	public void osr$setReplayName(String name) {
+		this.osr$writer().osr$setReplayName(name);
+	}
+
 	@Unique
 	private ChunkedWriterHolder osr$writer() {
 		return (ChunkedWriterHolder) (Object) this.writer;

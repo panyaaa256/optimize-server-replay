@@ -3,6 +3,9 @@ package com.panyaaa256.optimizeserverreplay.mixin;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
+import com.panyaaa256.optimizeserverreplay.OptimizeServerReplay;
+import com.panyaaa256.optimizeserverreplay.mixin.accessor.ReplayRecorderInvoker;
+import com.panyaaa256.optimizeserverreplay.save.FlashbackWriterHolder;
 import com.panyaaa256.optimizeserverreplay.tracking.RecordableCache;
 import net.casual.arcade.replay.recorder.chunk.ReplayChunkRecordable;
 import net.casual.arcade.replay.recorder.chunk.ReplayChunkRecorder;
@@ -29,6 +32,28 @@ public abstract class ReplayChunkRecordersMixin {
 	)
 	private static void osr$onRecorderCreated(CallbackInfoReturnable<ReplayChunkRecorder> cir) {
 		RecordableCache.Generation.next();
+	}
+
+	/**
+	 * Writes the name given with {@code named} in {@code /replay start chunks} to the Flashback
+	 * metadata, which Arcade leaves as "Unnamed". A recording that was not named is given a name
+	 * by {@link ReplayChunkRecorders#createNameFor}, and keeps "Unnamed".
+	 * The name of the recorder is set after its writer is made, so it is done here.
+	 */
+	@Inject(method = "create", at = @At("RETURN"))
+	private static void osr$setReplayName(CallbackInfoReturnable<ReplayChunkRecorder> cir) {
+		try {
+			ReplayChunkRecorder recorder = cir.getReturnValue();
+			String name = recorder.getName();
+			if (name.equals(ReplayChunkRecorders.INSTANCE.createNameFor(recorder.getChunks()))) {
+				return;
+			}
+			if (((ReplayRecorderInvoker) (Object) recorder).osr$getWriter() instanceof FlashbackWriterHolder writer) {
+				writer.osr$setReplayName(name);
+			}
+		} catch (Exception e) {
+			OptimizeServerReplay.LOGGER.error("Failed to write the name of the recording to its metadata", e);
+		}
 	}
 
 	@Inject(method = "remove$net_casualchampionships_arcade_replay", at = @At("TAIL"))
