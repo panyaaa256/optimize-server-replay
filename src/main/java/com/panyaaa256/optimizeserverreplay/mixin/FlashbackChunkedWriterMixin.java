@@ -5,6 +5,7 @@ import com.panyaaa256.optimizeserverreplay.OptimizeServerReplay;
 import com.panyaaa256.optimizeserverreplay.save.ChunkedWriterHolder;
 import com.panyaaa256.optimizeserverreplay.save.StreamingZip;
 import net.casual.arcade.replay.io.writer.flashback.FlashbackChunkedWriter;
+import net.casual.arcade.replay.util.flashback.FlashbackMeta;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
@@ -46,6 +47,9 @@ public abstract class FlashbackChunkedWriterMixin implements ChunkedWriterHolder
 
 	@Shadow
 	private int chunk;
+
+	@Shadow
+	private FlashbackMeta meta;
 
 	// The settings are made on the server thread before the recording starts, and read on the
 	// writer thread, which only runs tasks that were handed to it after that.
@@ -319,5 +323,22 @@ public abstract class FlashbackChunkedWriterMixin implements ChunkedWriterHolder
 		while (source.hasRemaining()) {
 			out.write(source);
 		}
+	}
+
+	// Called on the server thread before the recording starts, like the settings above.
+	@Override
+	public void osr$setReplayName(String name) {
+		FlashbackMeta meta = this.meta;
+		this.meta = new FlashbackMeta(
+			meta.getUuid(),
+			name,
+			meta.getVersion(),
+			meta.getWorldName(),
+			meta.getDataVersion(),
+			meta.getProtocolVersion(),
+			meta.getTotalTicks(),
+			meta.getMarkers(),
+			meta.getChunks()
+		);
 	}
 }

@@ -23,6 +23,7 @@
 		"accessor.PlayerListAccessor",
 		"accessor.ReplayChunkRecordersAccessor",
 		"accessor.ReplayPlayerRecordersAccessor",
+		"accessor.ReplayRecorderInvoker",
 		"accessor.ServerLevelInvoker",
 		"accessor.TrackedEntityAccessor"
 	],
